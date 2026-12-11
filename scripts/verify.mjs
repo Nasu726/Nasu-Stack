@@ -170,6 +170,9 @@ await group([
   ["単体: checker / CI の協調", "node", ["scripts/verify-checker-coordination.mjs"]],
   ["単体: check harness", "node", ["scripts/verify-check-harness.mjs"]],
   ["単体: release ancestry / Pages smoke policy", "node", ["scripts/verify-release-policy.mjs"]],
+  /* 週次の脆弱性修正が override で major を飛び越えないこと。
+     2026-12-07 に cross-spawn 8 へ上がり、本物の shadcn CLI が起動しなくなりました。 */
+  ["単体: 週次修正の override を major に留める", "node", ["scripts/verify-cap-overrides-unit.mjs"]],
   /* 受け口。**「403 が返った」ではなく「メールが 0 回だった」を見ます。**
      応答を読めなくても、副作用はサーバで起きているためです。 */
   ["単体: 受け口の入口", "node", ["scripts/verify-receiver-unit.mjs"]],

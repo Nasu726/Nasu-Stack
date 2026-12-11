@@ -123,7 +123,9 @@ const REGISTRY_ARG = `@nasu=${BASE}/r/{name}.json`;
 try {
   shadcn(["registry", "add", REGISTRY_ARG], work);
 } catch (e) {
-  must("shadcn registry add で名前空間を足せる", false, String(e.stdout ?? e).slice(-400));
+  // CLI が起動時に落ちると stdout は空で、理由は stderr にだけ出ます。
+  const out = (String(e.stdout ?? "") + String(e.stderr ?? "")).trim() || String(e);
+  must("shadcn registry add で名前空間を足せる", false, out.slice(-400));
   stopTree(server);
   finish(1);
 }
