@@ -40,12 +40,16 @@ jobs:
 
       # pnpm 10 uses pnpm audit --fix, not npm audit fix, for this workspace.
       # Nonzero can also mean advisories remain unresolved; keep partial repairs.
+      # audit --fix writes open-ended '>=X.Y.Z' overrides, which resolve to the
+      # newest major (cross-spawn 8 broke the shadcn CLI on 2026-12-07).
+      # Cap only the overrides added in this run to the patched major.
       - name: Repair pnpm workspace vulnerabilities
         shell: bash
         run: |
           if ! pnpm audit --fix; then
             echo "::warning::pnpm audit --fix did not clear every advisory; review its log."
           fi
+          node scripts/cap-security-overrides.mjs
           pnpm install --lockfile-only
 
       # These four lockfiles are not maintained by the root pnpm-lock.yaml.
