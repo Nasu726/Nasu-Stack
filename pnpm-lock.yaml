@@ -93,19 +93,6 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  .verify-install-real:
-    dependencies:
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
-      tailwind-merge:
-        specifier: ^3.6.0
-        version: 3.6.0
-    devDependencies:
-      playwright:
-        specifier: ^1.62.1
-        version: 1.62.1
-
   apps/dogfood-repository-pulse:
     dependencies:
       clsx:
