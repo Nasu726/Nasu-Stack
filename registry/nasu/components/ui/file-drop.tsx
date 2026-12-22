@@ -101,16 +101,18 @@ export function FileDrop({
   onErrorRef.current = onError;
   const runningRef = React.useRef(0);
   const mountedRef = React.useRef(true);
+  // 走っている送信の controller。アンマウント時に state を経由せず止めるために持つ
+  // （アンマウント後の setItems は updater が実行されないので、そこでは止められない）
+  const controllersRef = React.useRef(new Set<AbortController>());
 
   React.useEffect(() => {
     mountedRef.current = true;
+    const controllers = controllersRef.current;
     return () => {
       mountedRef.current = false;
       // 画面を離れたら、走っている送信を全部止める
-      setItems((prev) => {
-        prev.forEach((i) => i.controller?.abort());
-        return prev;
-      });
+      controllers.forEach((c) => c.abort());
+      controllers.clear();
     };
   }, []);
 
@@ -125,6 +127,7 @@ export function FileDrop({
   const upload = React.useCallback(
     async (item: Item) => {
       const controller = new AbortController();
+      controllersRef.current.add(controller);
       patch(item.id, {
         status: "uploading",
         progress: 0,
@@ -153,6 +156,8 @@ export function FileDrop({
         // 通知も出すと同じ内容が二重に出ます
         // （「画面内に出せているものは通知しない」— v0.2 で決めた規則）。
         onErrorRef.current?.(error, item.file);
+      } finally {
+        controllersRef.current.delete(controller);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
