@@ -34,6 +34,16 @@ const draft = useAutosave(saveArticle, { delay: 800 });
 `cancel()`は未保存値を捨てて進行中transportへabortを依頼し、`reset()`は成功outputも
 消して`idle`へ戻します。
 
+## unmountすると、まだ送っていない値は捨てられる
+
+部品がunmountされると、hookはdebounceのtimerを止め、進行中の保存へabortを依頼します。
+**debounce待ちの値は送られません。** 既定の800msなら、入力直後にdialogを閉じたり
+画面を移ったりすると、最後の入力が消えます。hookが自分で送らないのは、画面より長生きする
+保存は結果を受け取る相手がいないためです。
+
+editorが消える前に`flush()`を呼んでください。上の例の`onBlur`や、閉じる・画面を移る
+処理の中で呼べます。navigation guardには`isDirty`を使えます。
+
 ## cancelは取り消しではない
 
 `AbortSignal`は停止の依頼です。serverがすでにwriteをcommitしていたり、transportが

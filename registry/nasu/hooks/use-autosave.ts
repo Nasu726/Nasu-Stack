@@ -72,6 +72,9 @@ function assertDelay(delay: number) {
  * 新しい値が来ても進行中の保存は abort しません。終わった後、途中の値を捨てて
  * 最新値だけを次に送ります。response が古ければ state / callback を更新しません。
  * 保存の正当性、version conflict、idempotency、offline 永続化は server / domain 側です。
+ *
+ * unmount 時は debounce を止めて進行中の保存へ abort を通知し、debounce 待ちの値は
+ * 送らずに捨てます。最後の入力を確実に送るには、editor が消える前に flush() を呼びます。
  */
 export function useAutosave<TInput, TOutput = void>(
   save: Action<TInput, TOutput>,

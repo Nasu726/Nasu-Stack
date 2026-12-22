@@ -1,6 +1,5 @@
 # useAutosave
-persisting arbitrary form data would create privacy, retention, and migration
-decisions that a UI registry cannot safely make.
+
 `useAutosave` owns the client-side queue that is easy to get subtly wrong:
 debounce, one in-flight save, one latest queued value, stale-response
 protection, retry, and unmount abort signaling.
@@ -36,6 +35,18 @@ After a failure, `retry()` retries that latest value immediately. A new
 `schedule()` replaces it and follows the normal debounce. `flush()` skips the
 remaining debounce. `cancel()` discards unsaved values and asks the current
 transport to abort; `reset()` also clears saved output and returns to `idle`.
+
+## Unmounting drops what has not been sent
+
+When the component unmounts, the hook clears the debounce timer and asks the
+in-flight save to abort. **A value still waiting for its debounce is never
+sent**: with the default 800 ms delay, closing a dialog or navigating away
+right after typing loses that last edit. The hook does not send it on its own,
+because a save that outlives the screen would report to nobody.
+
+Call `flush()` before the editor goes away, for example from `onBlur` (as in
+the example above) or from your own close and navigation handlers, and use
+`isDirty` for a navigation guard.
 
 ## Cancellation is not an undo
 

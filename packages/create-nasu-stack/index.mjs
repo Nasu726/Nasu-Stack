@@ -3,8 +3,8 @@
  * create-nasu-stack — 動くところから始める
  * ================================================================
  *
- *   npx https://github.com/Nasu726/Nasu-Stack/releases/download/v2.1.2/create-nasu-stack-2.1.2.tgz my-site
- *   npx https://github.com/Nasu726/Nasu-Stack/releases/download/v2.1.2/create-nasu-stack-2.1.2.tgz my-site --lang en --template astro --yes
+ *   npx https://github.com/Nasu726/Nasu-Stack/releases/download/v2.1.3/create-nasu-stack-2.1.3.tgz my-site
+ *   npx https://github.com/Nasu726/Nasu-Stack/releases/download/v2.1.3/create-nasu-stack-2.1.3.tgz my-site --lang en --template astro --yes
  *
  * 部品をいくら揃えても、**始められなければ届きません。**
  * ここが「誰でも簡単に作れる」への最後の一段です。
@@ -19,9 +19,11 @@
  * README が安全でも、詰まった人はエラーメッセージの方を信じます。
  * 機械で見張っています（scripts/check-forbidden.mjs）。
  */
+import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import readline from "node:readline/promises";
+import { fileURLToPath } from "node:url";
 import {
   KINDS,
   LANGUAGES,
@@ -177,6 +179,18 @@ async function main() {
 }
 
 // 直接実行されたときだけ CLI として動きます（検査からは関数を呼びます）
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+// npx や npm の bin から起動すると argv[1] は node_modules/.bin/create-nasu-stack
+// （index.mjs へのシンボリックリンク）なので、名前ではなく実体のパスで比べます。
+// Windows の npm は .cmd から index.mjs を直接起動するため、名前の比較でも動いていました。
+if (isDirectRun(process.argv[1])) {
   await main();
+}
+
+function isDirectRun(argv1) {
+  if (!argv1) return false;
+  try {
+    return fs.realpathSync(argv1) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
 }
