@@ -132,6 +132,32 @@ export async function verifyActionState({ page, must, mustEq, log, shot }) {
     );
   }
 
+  /* 1.77. 中断した古い action が後から終わっても、次の操作の鍵を外さない ----
+     ----------------------------------------------------------------
+     signal を見ない action は、abort() の後も走り続けます。それが
+     **次の run の実行中に**終わったとき、鍵まで外すと二重に実行されます。 */
+  {
+    const press = async (id) => {
+      await page.getByTestId(`abort-rerun-${id}`).evaluate((button) => button.click());
+      await page.waitForTimeout(50);
+    };
+    const state = () => page.getByTestId("abort-rerun-state").textContent();
+
+    await press("run");
+    await press("abort");
+    await press("run");
+    mustEq("中断した後の次の操作は始まる", await state(), "pending:2");
+    await press("finish"); // 1 回目（中断済み）がここで終わる
+    mustEq("    古い操作が終わっても、次の操作は pending のまま", await state(), "pending:2");
+    await press("run");
+    mustEq("    古い操作が終わっても、二重には実行されない", await state(), "pending:2");
+    await press("finish");
+    mustEq("    次の操作は自分の結果で終わる", await state(), "success:2");
+    await press("run");
+    mustEq("    終わった後は、また押せる", await state(), "pending:3");
+    await press("finish");
+  }
+
   /* 1.8. 同期操作だけなら、完全な Action を要求しない ----------------
      ----------------------------------------------------------------
      disabled の再描画より先に同じイベントが重なる場合でも、ref の鍵が

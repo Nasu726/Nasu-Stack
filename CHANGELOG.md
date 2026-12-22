@@ -6,6 +6,12 @@ below.
 
 ## [Unreleased]
 
+### Fixed
+
+- `useAction`: an aborted action that keeps running no longer releases the
+  double-run lock of the next run when it finally settles. Before, a button
+  could run twice at once, and a pending state could flip back to idle
+
 ## [2.1.3] - 2026-12-22
 
 Patch release. It fixes the starter CLI on macOS and Linux and ships the
