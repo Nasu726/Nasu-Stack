@@ -6,6 +6,33 @@ below.
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-22
+
+Patch release. It fixes the starter CLI on macOS and Linux and ships the
+dependency security fixes merged since v2.1.2.
+
+### Fixed
+
+- `npx <release tgz> my-site` now creates the project on macOS and Linux.
+  Started through npm's `.bin` link, the CLI compared file names, never
+  recognized itself as the entry point, and exited 0 without doing anything.
+  Windows was not affected. The packed-CLI check now starts the CLI through
+  that same link
+- `FileDrop` now aborts uploads still in flight when it unmounts. The abort ran
+  inside a state updater, which React never calls after unmount
+
+### Security
+
+- Raise vite in the Vite and Repository Pulse starters to a release with the fix
+  for GHSA-p4f5-76q4-ffq7 (critical)
+- Pin css-what in the Astro and Blog starters and refresh their lockfiles,
+  clearing the moderate astro, css-select, css-what, semver and svgo advisories
+
+### Documentation
+
+- `useAutosave`: state that unmounting drops a value still waiting for its
+  debounce, and recommend calling `flush()` before the editor goes away
+
 ## [2.1.2] - 2026-11-15
 
 Patch release. It refreshes dependencies after newly published security
@@ -188,6 +215,7 @@ Stable is not a claim that the software is defect-free or a promise of perpetual
 maintenance. It means the responsibility boundary and public surface above can
 now be depended on without accepting breaking changes in a minor or patch release.
 
+[2.1.3]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/Nasu726/Nasu-Stack/compare/v2.0.1...v2.1.0
