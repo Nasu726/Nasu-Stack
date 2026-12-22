@@ -207,6 +207,7 @@ export function RetryDelayProbe() {
       <RetryDelayCase id="negative" delay={-1} />
       <GuardForwardProbe />
       <ValidationRetryProbe />
+      <AbortRerunProbe />
     </div>
   );
 }
@@ -256,6 +257,40 @@ function ValidationRetryProbe() {
         run
       </button>
       <output data-testid="validation-retry-state">
+        {state.status}:{calls}
+      </output>
+    </div>
+  );
+}
+
+/** 中断したのに走り続けている action と、次の操作が重なる場面を作る治具。 */
+function AbortRerunProbe() {
+  const [calls, setCalls] = React.useState(0);
+  const finishers = React.useRef<Array<() => void>>([]);
+  const state = useAction(
+    // signal を見ない action。時間ではなく finish ボタンで 1 つずつ終わらせます
+    async () => {
+      setCalls((count) => count + 1);
+      await new Promise<void>((resolve) => finishers.current.push(resolve));
+    },
+    { resetAfter: 0 },
+  );
+  return (
+    <div data-testid="abort-rerun-probe">
+      <button type="button" data-testid="abort-rerun-run" onClick={() => void state.run()}>
+        run
+      </button>
+      <button type="button" data-testid="abort-rerun-abort" onClick={state.abort}>
+        abort
+      </button>
+      <button
+        type="button"
+        data-testid="abort-rerun-finish"
+        onClick={() => finishers.current.shift()?.()}
+      >
+        finish
+      </button>
+      <output data-testid="abort-rerun-state">
         {state.status}:{calls}
       </output>
     </div>

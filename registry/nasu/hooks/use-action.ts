@@ -201,6 +201,17 @@ export function useAction<TInput = void, TOutput = unknown>(
         generation !== generationRef.current ||
         !mountedRef.current;
 
+      /* **鍵と表示を戻してよいのは、いちばん新しい操作だけです。**
+         abort() はその場で鍵を外すので、前の action が signal を見ずに
+         走り続けている間にも、次の run が始められます。前の操作が後から
+         終わったときに無条件で鍵を外すと、**次の操作が実行中なのに
+         もう一度押せて、二重に実行されます。** 表示も同じで、
+         pending のはずのボタンが idle に戻ります。 */
+      const isLatest = () => abortRef.current === controller;
+      const settleIdle = () => {
+        if (isLatest()) safeSet({ status: "idle" });
+      };
+
       /** action 本体が最終的に成功したか。callback の成否とは別に持ちます。 */
       let succeeded = false;
       let result: TOutput | undefined;
@@ -232,7 +243,7 @@ export function useAction<TInput = void, TOutput = unknown>(
 
           if (stale()) {
             aborted = true;
-            safeSet({ status: "idle" });
+            settleIdle();
             return undefined;
           }
           if (!ok && !lastError) {
@@ -270,7 +281,7 @@ export function useAction<TInput = void, TOutput = unknown>(
             } catch (raw) {
               if (stale()) {
                 aborted = true;
-                safeSet({ status: "idle" });
+                settleIdle();
                 return undefined;
               }
 
@@ -313,14 +324,14 @@ export function useAction<TInput = void, TOutput = unknown>(
               await sleep(delay, controller.signal);
               if (stale()) {
                 aborted = true;
-                safeSet({ status: "idle" });
+                settleIdle();
                 return undefined;
               }
             }
           }
         }
       } finally {
-        inFlightRef.current = false;
+        if (isLatest()) inFlightRef.current = false;
       }
 
       if (aborted) return undefined;
