@@ -37,15 +37,16 @@ export async function verifyPackedCli({ root, work, must, run }) {
     if (binTarget !== "index.mjs") {
       throw new Error(`配布packageのbinが不正です: ${JSON.stringify(binTarget)}`);
     }
-    const out = execFileSync(process.execPath, [
-      path.join(installedRoot, binTarget),
-      "packed-site",
-      "--template",
-      "astro",
-      "--lang",
-      "en",
-      "--yes",
-    ], {
+    /* npx や npm の bin と同じ経路で起動します。macOS/Linux の .bin は index.mjs への
+       シンボリックリンクで、index.mjs を直接 node で動かすと通る起動判定の誤りを
+       見逃していました（v2.1.2 では npx で何も作られずに終了していた）。
+       Windows の .bin は .cmd のシムなので、従来どおり index.mjs を直接起動します。 */
+    const args = ["packed-site", "--template", "astro", "--lang", "en", "--yes"];
+    const binLink = path.join(runner, "node_modules", ".bin", "create-nasu-stack");
+    const [command, commandArgs] = process.platform === "win32"
+      ? [process.execPath, [path.join(installedRoot, binTarget), ...args]]
+      : [binLink, args];
+    const out = execFileSync(command, commandArgs, {
       cwd: runner,
       encoding: "utf8",
       stdio: "pipe",
