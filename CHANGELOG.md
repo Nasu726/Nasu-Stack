@@ -12,6 +12,13 @@ below.
   double-run lock of the next run when it finally settles. Before, a button
   could run twice at once, and a pending state could flip back to idle
 
+### Security
+
+- Pin css-select 7 in the Astro and Blog starters. svgo still asks for
+  css-select 6, which pulls in a domutils with two high and four moderate
+  advisories and no patched 3.x release. The starters do not enable svgo, so
+  the affected code never ran. Remove the pin once svgo moves to css-select 7
+
 ## [2.1.3] - 2026-12-22
 
 Patch release. It fixes the starter CLI on macOS and Linux and ships the

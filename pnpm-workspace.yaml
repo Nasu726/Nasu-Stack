@@ -20,6 +20,7 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.11: '>=5.0.11'
   brace-expansion@>=4.0.0 <5.0.12: '>=5.0.12'
   cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  css-select@>=6.0.0 <7.0.0: ^7.0.0
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   devalue@<5.9.1: '>=5.9.2'
   devalue@<=5.9.2: '>=5.9.3'
@@ -36,6 +37,7 @@ overrides:
   js-yaml@>=4.0.0 <4.3.2: '>=4.3.2'
   minimatch@>=10.0.0 <11.0.10: ^11.0.10
   postcss-selector-parser@<7.1.6: '>=7.1.6'
+  postcss-selector-parser@>=7.0.0 <7.1.8: ^7.1.8
   proxy-addr@>=1.1.0 <2.0.8: '>=2.0.8'
   qs@>=2.2.5 <6.16.0: '>=6.16.0'
   qs@>=6.14.2 <=6.15.3: '>=6.16.0'
