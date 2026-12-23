@@ -91,9 +91,11 @@ jobs:
           pnpm registry:build
           pnpm verify:create
 
-      # Only publish a maintenance PR if distributed/runtime dependencies
-      # meet the same high-or-higher policy enforced by verify-create.
-      - name: Confirm no high-or-critical production advisories remain
+      # Only publish a maintenance PR if everything a starter installs, dev
+      # dependencies included, meets the same high-or-higher policy enforced by
+      # verify-create. The workspace itself is not distributed, so only its
+      # runtime dependencies count here.
+      - name: Confirm no high-or-critical distributed advisories remain
         if: steps.patch.outputs.changed == 'true'
         shell: bash
         run: |
@@ -103,7 +105,7 @@ jobs:
             packages/create-nasu-stack/scaffold/astro \
             packages/create-nasu-stack/scaffold/blog \
             packages/create-nasu-stack/scaffold/vite; do
-            (cd "$dir" && npm audit --audit-level high --omit dev)
+            (cd "$dir" && npm audit --audit-level high)
           done
 
       - name: Store verified patch
