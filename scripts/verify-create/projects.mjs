@@ -64,13 +64,17 @@ export async function verifyProjects({ root, work, CASES, PAGES, must, run, shad
        v0.9a の時点で astro が 2 メジャー遅れ、XSS / SSRF の勧告 8 件を
        抱えたまま生成物に入っていました。利用者が `npm install` した
        瞬間に警告が出ますが、**こちらは何も知らないままです。**
-       版を固定するなら、追随する仕組みと対で持つ必要があります。 */
+       版を固定するなら、追随する仕組みと対で持つ必要があります。
+
+       **開発用の依存も見ます。** vite のように devDependencies にあっても、
+       利用者は必ず手元で動かします。以前は `--omit dev` で外していて、
+       vite の critical (GHSA-p4f5-76q4-ffq7) が出てもここは緑のままでした。 */
     {
-      const a = run(dir, ["audit", "--audit-level", "high", "--omit", "dev"]);
+      const a = run(dir, ["audit", "--audit-level", "high"]);
       if (a.ok) {
-        must(`8.2 ${kind}: 配る依存に high 以上の脆弱性が無い`, true);
+        must(`8.2 ${kind}: 配る依存（開発用も含む）に high 以上の脆弱性が無い`, true);
       } else {
-        must(`8.2 ${kind}: 配る依存に high 以上の脆弱性が無い`, false, a.out ?? "");
+        must(`8.2 ${kind}: 配る依存（開発用も含む）に high 以上の脆弱性が無い`, false, a.out ?? "");
       }
     }
 
