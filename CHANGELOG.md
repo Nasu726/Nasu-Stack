@@ -6,6 +6,11 @@ below.
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-23
+
+Patch release. It fixes a double run in `useAction` and clears the domutils
+advisories from newly created Astro and Blog projects.
+
 ### Fixed
 
 - `useAction`: an aborted action that keeps running no longer releases the
@@ -18,6 +23,8 @@ below.
   css-select 6, which pulls in a domutils with two high and four moderate
   advisories and no patched 3.x release. The starters do not enable svgo, so
   the affected code never ran. Remove the pin once svgo moves to css-select 7
+- The starter vulnerability check now covers development dependencies too. It
+  skipped them before, which hid the critical vite advisory fixed in 2.1.3
 
 ## [2.1.3] - 2026-12-22
 
@@ -228,6 +235,7 @@ Stable is not a claim that the software is defect-free or a promise of perpetual
 maintenance. It means the responsibility boundary and public surface above can
 now be depended on without accepting breaking changes in a minor or patch release.
 
+[2.1.4]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.0...v2.1.1
