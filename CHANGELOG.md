@@ -6,6 +6,14 @@ below.
 
 ## [Unreleased]
 
+### Fixed
+
+- `Toast`: screen readers now announce ordinary notifications reliably. The
+  live region was created together with its text, which some screen readers
+  skip, so it now stays on the page while empty. A single notification looks
+  the same; failures are now grouped below the others instead of being mixed in
+  by time
+
 ## [2.1.4] - 2026-12-23
 
 Patch release. It fixes a double run in `useAction` and clears the domutils

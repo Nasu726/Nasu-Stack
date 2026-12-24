@@ -158,7 +158,11 @@ function ToastViewport({
   position: keyof typeof POSITION;
   onDismiss: (id: number) => void;
 }) {
-  if (items.length === 0) return null;
+  // 読み上げソフトは、先に画面にあった領域へ文字が「足された」ときに読み上げます。
+  // 領域ごと後から出すと読まれないことがあるので、通知が 0 件でも消しません。
+  // 失敗の通知だけは別です。role="alert" は後から出しても、割り込んで読まれます。
+  const notices = items.filter((item) => item.tone !== "danger");
+  const failures = items.filter((item) => item.tone === "danger");
 
   return (
     <div
@@ -167,11 +171,29 @@ function ToastViewport({
         POSITION[position],
       )}
     >
-      <Stack space="xs" className="w-full">
-        {items.map((item) => (
+      {/* aria-atomic を false にしないと、1 件足すたびに全部を読み直します */}
+      <Stack
+        space="xs"
+        className="w-full"
+        role="status"
+        aria-live="polite"
+        aria-atomic="false"
+      >
+        {notices.map((item) => (
           <ToastCard key={item.id} item={item} onDismiss={onDismiss} />
         ))}
       </Stack>
+
+      {failures.length > 0 && (
+        <Stack
+          space="xs"
+          className={cn("w-full", notices.length > 0 && "mt-xs")}
+        >
+          {failures.map((item) => (
+            <ToastCard key={item.id} item={item} onDismiss={onDismiss} />
+          ))}
+        </Stack>
+      )}
     </div>
   );
 }
@@ -184,12 +206,10 @@ function ToastCard({
   onDismiss: (id: number) => void;
 }) {
   const tone = item.tone ?? "info";
-  const assertive = tone === "danger";
 
   return (
     <div
-      role={assertive ? "alert" : "status"}
-      aria-live={assertive ? "assertive" : "polite"}
+      role={tone === "danger" ? "alert" : undefined}
       className={cn(
         "pointer-events-auto w-full rounded-lg border p-sm shadow-e3",
         "animate-in fade-in slide-in-from-bottom-2",
