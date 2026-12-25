@@ -109,6 +109,8 @@ Windows は実機確認しています（Windows 11 / Node 24.13 / pnpm 10.28）
 spawn できない / Windows にプロセスグループが無い）。
 
 GitHub Actions で push・PR・週 1 の定期実行にかけています。
+雛型の `pnpm verify:create` は、PR と週 1 の定期実行では Windows と macOS でも
+走ります（`verify-create-os`）。`pnpm verify` は Linux だけです。
 Renovate の依存更新 PR も、これが緑なら中身を見ずに上げられます。
 **「テンプレは腐る」への唯一の実効的な対策です。**
 

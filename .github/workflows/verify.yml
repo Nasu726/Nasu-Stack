@@ -118,3 +118,49 @@ jobs:
       # release workflowと同じ「tag引数あり」の経路で照合・pack・checksumまで通します。
       - name: GitHub Release用assetを組み立てる
         run: pnpm release:build "v$(node -p "require('./package.json').version")"
+
+  # ----------------------------------------------------------------
+  # 同じ経路を Windows と macOS でも
+  # ----------------------------------------------------------------
+  # 利用者の OS は Linux とは限りません。`npm` の起動の仕方、パスの区切り、
+  # 依存に入る OS 別のバイナリ、フォントの幅は OS で変わります。
+  # Linux の緑は、そのどれも確かめていません。
+  #
+  # `verify-create` 自体を matrix にはしません。job 名が
+  # `verify-create (windows-latest)` のように変わり、main の必須検査に
+  # 登録してある `verify-create` が永久に届かなくなるためです。
+  #
+  # main への push と tag では走らせません（pages.yml / release.yml から
+  # 呼ばれたとき）。同じ中身を PR で確かめ終えていて、公開を待たせるだけに
+  # なるからです。PR・週 1 の定期実行・手動では走ります。
+  # ----------------------------------------------------------------
+  verify-create-os:
+    if: github.event_name != 'push'
+    strategy:
+      # 片方が落ちても、もう片方の結果は見たいので止めません
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.24.0
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Chromium を用意
+        run: pnpm exec playwright install chromium
+
+      - name: レジストリを生成
+        run: pnpm registry:build
+
+      - name: 生成物を npm で install / build / 実ブラウザ
+        run: pnpm verify:create
