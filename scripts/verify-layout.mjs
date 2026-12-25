@@ -289,6 +289,49 @@ await page.waitForTimeout(200);
    探しに来る人が見るのはそちらのはずです（v0.9c の指摘 C-2）。 */
 const toastPage = await openTab("state", { width: 1100, height: 900 });
 
+/* --- 6 の前. 通知を読み上げる領域が、通知より先にあるか -------------
+   読み上げソフトは、先にあった領域へ文字が足されたときに読みます。
+   領域ごと後から出すと、見た目は同じでも読まれないことがあります。
+   だから、出したあとの中身ではなく、出す前にあった要素を取っておいて見ます。 */
+const liveRegion = toastPage.locator('body [role="status"][aria-atomic="false"]');
+must(
+  "通知を出す前から、読み上げの領域が 1 つだけ空で置いてある",
+  (await liveRegion.count()) === 1 && (await liveRegion.textContent()) === "",
+  `${await liveRegion.count()} 件`,
+);
+// 領域が無ければ上で落ちているので、残りは「無い」まま判定して先へ進みます
+const regionBefore =
+  (await liveRegion.count()) === 1 ? await liveRegion.elementHandle() : null;
+const cdp = await toastPage.context().newCDPSession(toastPage);
+/** ブラウザが読み上げソフトへ渡す情報の中で、この要素がどう見えているか。 */
+const exposed = async (handle) => {
+  await handle.evaluate((node) => node.setAttribute("data-live-probe", ""));
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeId } = await cdp.send("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector: "[data-live-probe]",
+  });
+  const { nodes } = await cdp.send("Accessibility.getPartialAXTree", {
+    nodeId,
+    fetchRelatives: false,
+  });
+  await handle.evaluate((node) => node.removeAttribute("data-live-probe"));
+  const [node] = nodes;
+  return {
+    ignored: node.ignored,
+    role: node.role?.value,
+    live: node.properties?.find((p) => p.name === "live")?.value.value,
+    atomic: node.properties?.find((p) => p.name === "atomic")?.value.value,
+  };
+};
+const emptyRegion = regionBefore ? await exposed(regionBefore) : { ignored: true };
+must(
+  "空の間も、その領域は読み上げソフトから見える",
+  !emptyRegion.ignored && emptyRegion.role === "status" &&
+    emptyRegion.live === "polite" && emptyRegion.atomic !== true,
+  JSON.stringify(emptyRegion),
+);
+
 /* --- 6. ActionProvider: onError 未指定 → 通知が出るか -------------- */
 await toastPage.getByRole("button", { name: "onError を書かずに失敗させる" }).click();
 await toastPage.waitForTimeout(1200);
@@ -297,6 +340,10 @@ must(
   "onError を書かずに失敗したら、既定の通知が出る",
   toast1.some((t) => t.trim().length > 0),
   toast1.join(" | ").slice(0, 40),
+);
+must(
+  "失敗の通知は、普通の通知の領域に入らない（二重に読まれるのを防ぐ）",
+  regionBefore !== null && (await regionBefore.textContent()) === "",
 );
 
 /* --- 7. onError を書いた場合は既定が走らないか --------------------- */
@@ -318,16 +365,30 @@ must(
    読み終える速さを部品側が決めると、ゆっくり読む人ほど操作を失います。
    action がある通知は duration を明示しない限り閉じず、利用者が
    操作するか閉じるまで残すのが安全側の既定です。 */
+const regionAfterReload =
+  (await liveRegion.count()) === 1 ? await liveRegion.elementHandle() : null;
 await toastPage.getByRole("button", { name: "通知を直接出す" }).click();
 await toastPage.waitForTimeout(400);
-const before = await toastPage.locator('[role="status"]').count();
-must("通知を直接出せる", before > 0, `${before} 件`);
+must(
+  "通知を直接出せる",
+  await toastPage.getByRole("button", { name: "元に戻す" }).isVisible(),
+);
+const directToast = (await regionAfterReload?.textContent()) ?? "";
+must(
+  "普通の通知は、先に置いてあった領域の中へ足される",
+  directToast.includes("保存しました"),
+  directToast.slice(0, 40),
+);
+must(
+  "通知そのものは、別の読み上げ領域を重ねて持たない",
+  regionAfterReload !== null &&
+    (await regionAfterReload.$$('[role="status"], [role="alert"], [aria-live]')).length === 0,
+);
 await toastPage.waitForTimeout(5000);
 const actionAfterDefaultDuration = toastPage.getByRole("button", { name: "元に戻す" });
 must(
   "操作付き通知は duration 未指定なら自動で消えない",
   await actionAfterDefaultDuration.isVisible().catch(() => false),
-  `5.4 秒後の通知 ${await toastPage.locator('[role="status"]').count()} 件`,
 );
 if (await actionAfterDefaultDuration.isVisible().catch(() => false)) {
   await actionAfterDefaultDuration.focus();
