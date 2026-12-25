@@ -40,17 +40,20 @@ export async function verifyPackedCli({ root, work, must, run }) {
     /* npx や npm の bin と同じ経路で起動します。macOS/Linux の .bin は index.mjs への
        シンボリックリンクで、index.mjs を直接 node で動かすと通る起動判定の誤りを
        見逃していました（v2.1.2 では npx で何も作られずに終了していた）。
-       Windows の .bin は .cmd のシムなので、従来どおり index.mjs を直接起動します。 */
+       Windows の .bin は .cmd のシムで、shell 無しでは起動できません（_proc.mjs 参照）。
+       npx の実体である `npm exec` に任せ、利用者と同じくシムを通します。 */
     const args = ["packed-site", "--template", "astro", "--lang", "en", "--yes"];
-    const binLink = path.join(runner, "node_modules", ".bin", "create-nasu-stack");
-    const [command, commandArgs] = process.platform === "win32"
-      ? [process.execPath, [path.join(installedRoot, binTarget), ...args]]
-      : [binLink, args];
-    const out = execFileSync(command, commandArgs, {
-      cwd: runner,
-      encoding: "utf8",
-      stdio: "pipe",
-    });
+    let out = "";
+    if (process.platform === "win32") {
+      const started = run(runner, ["exec", "--offline", "--", "create-nasu-stack", ...args]);
+      if (!started.ok) throw new Error(started.out);
+    } else {
+      out = execFileSync(path.join(runner, "node_modules", ".bin", "create-nasu-stack"), args, {
+        cwd: runner,
+        encoding: "utf8",
+        stdio: "pipe",
+      });
+    }
     packedResult = { ok: true, out };
   } catch (e) {
     packedResult = {

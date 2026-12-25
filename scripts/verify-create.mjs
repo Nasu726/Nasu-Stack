@@ -36,7 +36,16 @@ const releaseTemplateLock = acquireWorkspaceLockSync("create-template", {
 });
 
 const { must, report } = createCheckHarness();
-const work = fs.mkdtempSync(path.join(os.tmpdir(), "wt-create-"));
+/*
+ * 作業場所は、本来の名前に直してから使います。
+ * Windows の一時フォルダは `C:\Users\RUNNER~1\...` のような短い別名で届くことが
+ * あります（ユーザー名が 9 文字以上、または空白入りのとき）。そのまま build すると
+ * 同じファイルが 2 つの名前で見え、Astro は CSS への link を落とし、Vite は React を
+ * 二重に取り込みます。**build は成功するので、画面を見るまで気づけません。**
+ * 利用者が別名のまま作業することはまずないので、普通の場所で確かめます。
+ * 短い名前を展開するのは `.native` だけです。
+ */
+const work = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "wt-create-"));
 const create = (name, args = []) => {
   try {
     const out = execFileSync(process.execPath, [CLI, name, "--yes", ...args], {
