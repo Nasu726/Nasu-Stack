@@ -6,6 +6,12 @@ below.
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-25
+
+Patch release. It makes `Toast` notifications reliable for screen readers in
+newly created Vite and Repository Pulse projects. The Astro and Blog starters
+do not include `Toast`.
+
 ### Fixed
 
 - `Toast`: screen readers now announce ordinary notifications reliably. The
@@ -13,6 +19,9 @@ below.
   skip, so it now stays on the page while empty. A single notification looks
   the same; failures are now grouped below the others instead of being mixed in
   by time
+- Every starter is now created, installed, built and opened in a browser on
+  Windows and macOS too, on each pull request and once a week. Only Linux was
+  covered before. No starter needed a change
 
 ## [2.1.4] - 2026-12-23
 
@@ -243,6 +252,7 @@ Stable is not a claim that the software is defect-free or a promise of perpetual
 maintenance. It means the responsibility boundary and public surface above can
 now be depended on without accepting breaking changes in a minor or patch release.
 
+[2.1.5]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.1...v2.1.2
