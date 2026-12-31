@@ -6,6 +6,19 @@ below.
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-31
+
+Patch release. It clears the js-yaml advisory from newly created Astro and Blog
+projects. The Vite and Repository Pulse starters do not change.
+
+### Security
+
+- Astro and Blog starters: `js-yaml` is now 4.3.3, which fixes
+  GHSA-2xrw-5p2q-h55j (high). It came in through `astro`
+- The repository's own development tools now use `minimatch` 11.0.28, which
+  fixes GHSA-p9q2-3w37-w9wr and GHSA-49wm-jrhm-7jr8. This does not change any
+  starter
+
 ## [2.1.5] - 2026-12-25
 
 Patch release. It makes `Toast` notifications reliable for screen readers in
@@ -252,6 +265,7 @@ Stable is not a claim that the software is defect-free or a promise of perpetual
 maintenance. It means the responsibility boundary and public surface above can
 now be depended on without accepting breaking changes in a minor or patch release.
 
+[2.1.6]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.5...v2.1.6
 [2.1.5]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.4...v2.1.5
 [2.1.4]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/Nasu726/Nasu-Stack/compare/v2.1.2...v2.1.3
